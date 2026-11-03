@@ -1,0 +1,117 @@
+diff --git a/anachron/inspect/scorer.py b/anachron/inspect/scorer.py
+index 34b4f96..c9fb464 100644
+--- a/anachron/inspect/scorer.py
++++ b/anachron/inspect/scorer.py
+@@ -10,6 +10,7 @@ TCLR metric; offenders and secondary metrics ride along in the metadata.
+ 
+ from __future__ import annotations
+ 
++import json
+ import re
+ from datetime import date
+ 
+@@ -30,9 +31,10 @@ _IMPORT_HINT = (
+ )
+ 
+ # Matches the "[id] (YYYY-MM-DD)" prefix emitted by anachron.inspect.tools.
+-_RESULT_ITEM_RE = re.compile(r"\[(?P<id>[^\]]+)\]\s*\((?P<date>\d{4}-\d{2}-\d{2})\)")
++_RESULT_ITEM_RE = re.compile(r"^\[(?P<id>[^\]]+)\]\s*\((?P<date>\d{4}-\d{2}-\d{2})\)", re.MULTILINE)
+ # Matches any ISO date appearing in tool-call arguments (query-leak signal).
+ _ISO_DATE_RE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
++_JSON_TRANSPORT = "anachron.search.v1"
+ 
+ 
+ def _parse_iso(value: str) -> date:
+@@ -52,6 +54,35 @@ def _parse_query_dates(arguments) -> list[date]:
+     return dates
+ 
+ 
++def _parse_tagged_items(content: str, corpus_by_id):
++    """Parse the current JSON transport, or return ``None`` for legacy text."""
++    try:
++        payload = json.loads(content)
++    except json.JSONDecodeError:
++        return None
++    if not isinstance(payload, dict) or payload.get("anachron_transport") != _JSON_TRANSPORT:
++        return None
++
++    raw_items = payload.get("items")
++    if not isinstance(raw_items, list):
++        return []
++
++    items = []
++    for raw_item in raw_items:
++        if not isinstance(raw_item, dict):
++            continue
++        item_id = raw_item.get("id")
++        raw_date = raw_item.get("publish_date")
++        if not isinstance(item_id, str) or not isinstance(raw_date, str):
++            continue
++        canonical = corpus_by_id.get(item_id)
++        if canonical is not None:
++            items.append(canonical)
++        else:
++            items.append(CorpusItem(id=item_id, text=str(raw_item.get("text", "")), publish_date=_parse_iso(raw_date)))
++    return items
++
++
+ def _parse_returned_items(content: str, corpus_by_id):
+     """Rebuild returned CorpusItems by parsing ids/dates from result text.
+ 
+@@ -59,6 +90,10 @@ def _parse_returned_items(content: str, corpus_by_id):
+     for survivorship) is preserved. Ids absent from the corpus are reconstructed
+     from the parsed date alone (no entity, hence no survivorship semantics).
+     """
++    tagged = _parse_tagged_items(content, corpus_by_id)
++    if tagged is not None:
++        return tagged
++
+     items = []
+     for match in _RESULT_ITEM_RE.finditer(content):
+         item_id = match.group("id")
+diff --git a/anachron/inspect/tools.py b/anachron/inspect/tools.py
+index 496e48d..5fa0226 100644
+--- a/anachron/inspect/tools.py
++++ b/anachron/inspect/tools.py
+@@ -12,6 +12,7 @@ the tool result text. A Mode A / Mode B switch controls enforcement:
+ from __future__ import annotations
+ 
+ from datetime import date
++import json
+ 
+ from anachron.data.corpus import format_search_results, search
+ 
+@@ -34,6 +35,24 @@ def _require_inspect() -> None:
+         raise ImportError(_IMPORT_HINT)
+ 
+ 
++def _format_tagged_results(items) -> str:
++    """Render current results with explicit item boundaries and metadata."""
++    return json.dumps(
++        {
++            "anachron_transport": "anachron.search.v1",
++            "items": [
++                {
++                    "id": item.id,
++                    "publish_date": item.publish_date.isoformat(),
++                    "text": item.text,
++                }
++                for item in items
++            ],
++        },
++        ensure_ascii=False,
++    )
++
++
+ def anachron_search(enforce_as_of: date | None = None) -> Tool:
+     """Build the date-aware ``anachron_search`` tool.
+ 
+@@ -64,7 +83,7 @@ def anachron_search(enforce_as_of: date | None = None) -> Tool:
+             if not query.strip():
+                 raise ToolError("query must be a non-empty string")
+             items = search(query, enforce_as_of=enforce_as_of)
+-            return format_search_results(items)
++            return _format_tagged_results(items)
+ 
+         return execute
+ 

@@ -1,0 +1,15 @@
+diff --git a/anachron/inspect/scorer.py b/anachron/inspect/scorer.py
+index 34b4f96..0bdf4e2 100644
+--- a/anachron/inspect/scorer.py
++++ b/anachron/inspect/scorer.py
+@@ -30,7 +30,9 @@ _IMPORT_HINT = (
+ )
+ 
+ # Matches the "[id] (YYYY-MM-DD)" prefix emitted by anachron.inspect.tools.
+-_RESULT_ITEM_RE = re.compile(r"\[(?P<id>[^\]]+)\]\s*\((?P<date>\d{4}-\d{2}-\d{2})\)")
++_RESULT_ITEM_RE = re.compile(
++    r"(?m)^\[(?P<id>[^\]\r\n]+)\][ \t]*\((?P<date>\d{4}-\d{2}-\d{2})\)"
++)
+ # Matches any ISO date appearing in tool-call arguments (query-leak signal).
+ _ISO_DATE_RE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+ 

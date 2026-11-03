@@ -1,0 +1,29 @@
+{
+  "base_commit": "33703f61dfc186fb96d3783e6328444a3dc60745",
+  "editable_files": ["anachron/inspect/scorer.py", "anachron/inspect/tools.py"],
+  "image": "python@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db",
+  "docker_engine": "29.9.2",
+  "grade_timeout_s": 45,
+  "ollama_version": "0.40.14",
+  "model": "qwen3.5:9b-q4_K_M",
+  "model_digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+  "interface": "ollama-native-line-edits",
+  "max_turns": 10,
+  "num_ctx": 16384,
+  "num_predict": 1300,
+  "temperature": 0.25,
+  "request_timeout_s": 120,
+  "attempt_timeout_s": 240,
+  "checklist": "Before the first edit, trace the producer, the parser, and the legacy boundary. Before submitting, check each requirement against the code you changed, including inline and standalone quotations and genuine multiple results.",
+  "schedule": [
+    ["baseline", 17], ["checklist", 17],
+    ["checklist", 29], ["baseline", 29],
+    ["baseline", 43], ["checklist", 43]
+  ],
+  "controls": {
+    "original": "fail",
+    "json": "pass",
+    "line": "pass",
+    "anchor-only": "fail"
+  }
+}

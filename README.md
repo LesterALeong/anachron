@@ -6,6 +6,8 @@
 
 Anachron contains a small synthetic v0 scorer, a blocked/unexecuted Routes v1 source-route study, and the pre-outcome Routes v2 date-presentation design. The v0 scorer records leakage in a controlled, date-stamped corpus. Routes v2 holds source content fixed and tests a visible-document-date intervention. None of the tracks establishes a live-web, general-agent, or transaction-cost result.
 
+The [coding agent work sample](examples/coding_eval/README.md) uses a real Inspect adapter bug to show how to validate a grader and replay recorded repair attempts.
+
 ## Research tracks and current boundary
 
 The synthetic v0 material below is a worked mechanism demonstration, not a model benchmark. Routes v1 is **BLOCKED and unexecuted** because its source-content intervention confounds the visible-date question; it is historical provenance only. Routes v2 is the active pre-outcome design, with no revalidated sources, human decisions, calibration, model outcomes, or paper claims. See [`research/routes-v2/PROTOCOL.md`](research/routes-v2/PROTOCOL.md) and [`research/routes-v2/FREEZE_ACCEPTANCE_MATRIX.md`](research/routes-v2/FREEZE_ACCEPTANCE_MATRIX.md).

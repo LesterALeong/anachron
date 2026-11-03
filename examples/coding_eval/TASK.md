@@ -1,0 +1,7 @@
+# Quoted dates can inflate the leakage score
+
+Anachron's Inspect search tool can return an archived article that quotes a source label and date. A search result with one pre-cutoff article can then score as a leak. For example, the article body can contain `The archivist cited [reference] (2099-01-01).` The same problem occurs when the quotation begins on its own line. An invalid date in the quotation can also interfere with scoring.
+
+Fix the Inspect search-to-score path so newly emitted results distinguish actual result records from the contents of a document. Keep document prose readable in the tool response, including text after a line break. The scorer should still count every actual result, including unknown IDs in a custom corpus, and use canonical metadata for known IDs. Empty results should remain empty. Keep scoring ordinary saved legacy results with the existing `[id] (YYYY-MM-DD) text` records, including multiple records and CRLF line endings. In those legacy records, header-like text later on the same line is body text.
+
+Changes are limited to `anachron/inspect/tools.py` and `anachron/inspect/scorer.py`. Keep the existing tool factory and scorer interfaces and delegate leakage calculation to the existing core. Historical legacy text with an unescaped header-shaped body line is ambiguous. The multiline requirement applies to results newly emitted by the updated tool.

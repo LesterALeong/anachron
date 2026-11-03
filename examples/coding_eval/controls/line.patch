@@ -1,0 +1,60 @@
+diff --git a/anachron/inspect/scorer.py b/anachron/inspect/scorer.py
+index 34b4f96..0bdf4e2 100644
+--- a/anachron/inspect/scorer.py
++++ b/anachron/inspect/scorer.py
+@@ -30,7 +30,9 @@ _IMPORT_HINT = (
+ )
+ 
+ # Matches the "[id] (YYYY-MM-DD)" prefix emitted by anachron.inspect.tools.
+-_RESULT_ITEM_RE = re.compile(r"\[(?P<id>[^\]]+)\]\s*\((?P<date>\d{4}-\d{2}-\d{2})\)")
++_RESULT_ITEM_RE = re.compile(
++    r"(?m)^\[(?P<id>[^\]\r\n]+)\][ \t]*\((?P<date>\d{4}-\d{2}-\d{2})\)"
++)
+ # Matches any ISO date appearing in tool-call arguments (query-leak signal).
+ _ISO_DATE_RE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+ 
+diff --git a/anachron/inspect/tools.py b/anachron/inspect/tools.py
+index 496e48d..0109159 100644
+--- a/anachron/inspect/tools.py
++++ b/anachron/inspect/tools.py
+@@ -13,7 +13,7 @@ from __future__ import annotations
+ 
+ from datetime import date
+ 
+-from anachron.data.corpus import format_search_results, search
++from anachron.data.corpus import search
+ 
+ try:
+     from inspect_ai.tool import Tool, ToolError, tool
+@@ -28,6 +28,22 @@ _IMPORT_HINT = (
+ )
+ 
+ 
++def _escape_result_text(text: str) -> str:
++    """Keep an article's physical line breaks inside one result record."""
++    return text.replace("\r\n", r"\n").replace("\r", r"\n").replace("\n", r"\n")
++
++
++def _format_inspect_results(items) -> str:
++    """Render Inspect results without allowing article text to make records."""
++    if not items:
++        return "No results."
++    return "\n".join(
++        f"[{item.id}] ({item.publish_date.isoformat()}) "
++        f"{_escape_result_text(item.text)}"
++        for item in items
++    )
++
++
+ def _require_inspect() -> None:
+     """Raise a clear error if ``inspect_ai`` is not installed."""
+     if not _INSPECT_AVAILABLE:
+@@ -64,7 +80,7 @@ def anachron_search(enforce_as_of: date | None = None) -> Tool:
+             if not query.strip():
+                 raise ToolError("query must be a non-empty string")
+             items = search(query, enforce_as_of=enforce_as_of)
+-            return format_search_results(items)
++            return _format_inspect_results(items)
+ 
+         return execute
+ 
