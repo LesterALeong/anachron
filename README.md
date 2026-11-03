@@ -142,6 +142,55 @@ The restatement case sharpens what "leak" means: the agent that consumes fin-009
 
 The leakage logic lives in [`anachron/core/leakage.py`](anachron/core/leakage.py) — pure standard library, no framework, exhaustively unit-tested. It is the product. A thin adapter in [`anachron/inspect/`](anachron/inspect/) plugs it into the [Inspect](https://inspect.aisi.org.uk/) evaluation framework: a date-aware retrieval tool serves a date-stamped corpus, an agent solver runs the task, and a custom scorer reconstructs the agent's tool interactions from the transcript and delegates the math to the core. The core imports and tests cleanly without `inspect_ai` installed.
 
+## Trusted snapshot provenance
+
+The optional `anachron.provenance` module keeps the trust boundary explicit: a
+trace supplies observed source, revision, and bytes, while a separately
+supplied trusted snapshot supplies the revision's `known_at` time and exact
+content digest. An observed row is **clean** only when its bytes match the
+trusted `(source_id, revision_id)` record and that record was known at or
+before the snapshot cutoff. Unknown revisions, tampered bytes, missing fields,
+and empty snapshots remain **unverified**; a matching row known after the
+cutoff is **late**. The report uses the fail-closed precedence
+`unverified > late > clean`.
+
+For example, the fixture below keeps one logical source while recording an old
+and a revised ID. The old row is clean, the revised row is late, and altered
+bytes are unverified:
+
+```python
+from datetime import datetime, timezone
+from anachron.provenance import (
+    ObservedRevision, TrustedRevision, audit_snapshot, require_clean_snapshot,
+)
+
+trusted = [
+    TrustedRevision("example", "old", datetime(2026, 1, 1, tzinfo=timezone.utc), "sha256:8ee279698443302d84d6d6c0c747483b599cc3093d03a417940090d506762c2f"),
+    TrustedRevision("example", "new", datetime(2026, 1, 3, tzinfo=timezone.utc), "sha256:a81835154802d331b2e9e39908c14afbd2489b72aac0e7acc614c085bc603a86"),
+]
+observations = [
+    ObservedRevision("example", "old", b"old-bytes"),
+    ObservedRevision("example", "new", b"new-bytes"),
+    ObservedRevision("example", "old", b"tampered"),
+]
+report = audit_snapshot(
+    observations,
+    revisions=trusted,
+    snapshot_at=datetime(2026, 1, 2, tzinfo=timezone.utc),
+)
+require_clean_snapshot(
+    observations,
+    revisions=trusted,
+    snapshot_at=datetime(2026, 1, 2, tzinfo=timezone.utc),
+)  # raises ProvenanceError: late/unverified
+```
+
+This is a local byte-and-time consistency check, not a claim that a source is
+complete, authentic, or safe for every downstream use. Its temporal-boundary
+motivation is consistent with [Temporal Leakage in Date-Filtered Web
+Retrieval](https://arxiv.org/abs/2602.00758) and
+[WorldReasoner](https://arxiv.org/abs/2606.11816).
+
 ## Related work
 
 The v0 scorer and the separate Routes v1 protocol occupy different scopes. The repository does not yet make a validated claim about arbitrary agent tool calls, live web retrieval, or a model family comparison. With that boundary, Anachron is deliberately distinct from recent temporal-leakage work:
