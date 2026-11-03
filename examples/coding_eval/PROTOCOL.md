@@ -1,12 +1,19 @@
 # Trial protocol
 
+This follow-up offers both arms the same public `smoke_test` tool during editing.
+It checks syntax, adapter imports, and one ordinary scoring input. The tool takes
+one of the existing turns, and its execution time counts against the existing
+attempt deadline. It uses a separate probe and a read-only candidate snapshot.
+The earlier native-tool cohort is the comparison. The task, model, settings,
+seeds, order, checklist, and final grader are fixed to that cohort. Record each
+smoke call and its feedback. Compare full passes and per-check outcomes across
+the paired slots, with smoke use as descriptive evidence.
+
 The archived interface pilot completed all six slots with zero usable patches.
 Its action schema accepted reads but repeatedly produced malformed edit requests.
-This separate run changes the shared interface to native Ollama function calls
-with numbered lines. A separate toy read, edit, and finish succeeded before
-these task attempts. The pinned task, model, seeds, controls, grader, and arm
-difference are carried forward. The two runs answer different interface
-questions, so their scores are reported separately.
+The earlier native-tool cohort changed the shared interface to Ollama function
+calls with numbered lines after a successful toy edit. The interface pilot and
+the two native-tool cohorts are reported separately.
 
 The prompt checklist may help an agent repair both ends of the Inspect search result path while preserving saved transcripts. The cheapest test is one real defect, one installed model, and three matched seeds. A completed attempt earns a pass only when the frozen grader accepts every check. The controls must reject the original and the anchor-only patch, and accept the independently authored JSON and line framing patches.
 

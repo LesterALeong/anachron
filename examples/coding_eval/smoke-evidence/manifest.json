@@ -1,0 +1,51 @@
+{
+  "freeze_sha256": "adc9fcd233e09c28322ca534c52324abb919f1e8e324778aa61fa581a10873f1",
+  "records": {
+    "baseline-17.json": "d6c37a74f9d85bb0fc0034fdecf5448d71c99252a1969f6812d07543574cfd7b",
+    "baseline-29.json": "6ae5e21cf687afbe5f1102e4607b4da96a5c7a802a2acf496937f7fe3d2c3984",
+    "baseline-43.json": "34b982d72f561d13cc9c5c25634d7107c54e2298de855473263b6efb12d4d411",
+    "checklist-17.json": "54cee987269ef1148566f11a2dcee47cfcb56a7859338c7472a4c76047425b2f",
+    "checklist-29.json": "7a06137d3cedc09dace04292a81fda1b4e5624952af45b0edceb5ca268fba5bd",
+    "checklist-43.json": "a8c84e58556f7341abe6c00a67c03f5ac34bd52d2bb87e7e69cef3f7612b54d0"
+  },
+  "summary": {
+    "arms": {
+      "baseline": {
+        "error": 0,
+        "fail": 3,
+        "pass": 0,
+        "scheduled": 3
+      },
+      "checklist": {
+        "error": 0,
+        "fail": 3,
+        "pass": 0,
+        "scheduled": 3
+      }
+    },
+    "pairs": {
+      "17": {
+        "baseline": "fail",
+        "checklist": "fail"
+      },
+      "29": {
+        "baseline": "fail",
+        "checklist": "fail"
+      },
+      "43": {
+        "baseline": "fail",
+        "checklist": "fail"
+      }
+    },
+    "repeat": {
+      "baseline": {
+        "pass_at_2": 0.0,
+        "pass_pow_2": 0.0
+      },
+      "checklist": {
+        "pass_at_2": 0.0,
+        "pass_pow_2": 0.0
+      }
+    }
+  }
+}

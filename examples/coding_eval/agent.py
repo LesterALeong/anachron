@@ -6,7 +6,7 @@ import base64
 import json
 import math
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import (
@@ -38,7 +38,9 @@ _MAX_ERROR_BYTES = 4096
 _SYSTEM_PROMPT = (
     "You are a constrained coding agent. Work only on the supplied task and "
     "named in-memory files. Use the native functions read_file, replace_lines, "
-    "and finish. Read files before editing when needed. replace_lines uses "
+    "smoke_test, and finish. After editing, you can use smoke_test to check "
+    "syntax, imports, and one ordinary score. "
+    "Read files before editing when needed. replace_lines uses "
     "one-based inclusive line numbers. Do not invent paths or external state. "
     "Call exactly one function per turn. Finish only after proposing the edit."
 )
@@ -230,6 +232,14 @@ def _tool_definitions(paths: list[str]) -> list[dict[str, Any]]:
                 "parameters": {"type": "object", "properties": {}, "additionalProperties": False},
             },
         },
+        {
+            "type": "function",
+            "function": {
+                "name": "smoke_test",
+                "description": "Check the current in-memory proposal with the scoped smoke callback.",
+                "parameters": {"type": "object", "properties": {}, "additionalProperties": False},
+            },
+        },
     ]
 
 
@@ -249,7 +259,12 @@ def _arguments(value: Any) -> tuple[dict[str, Any] | None, str | None]:
     return value, None
 
 
-def _tool_result(action: dict[str, Any], files: dict[str, str]) -> tuple[str, bool, str | None]:
+def _tool_result(
+    action: dict[str, Any],
+    files: dict[str, str],
+    smoke: Callable[[dict[str, str], float], str] | None,
+    remaining_seconds: float,
+) -> tuple[str, bool, str | None]:
     name = action.get("name")
     args, error = _arguments(action.get("arguments", {}))
     if error is not None:
@@ -258,6 +273,18 @@ def _tool_result(action: dict[str, Any], files: dict[str, str]) -> tuple[str, bo
         if args:
             return "INVALID_TOOL_CALL: finish takes no arguments", False, "finish_arguments"
         return "", True, None
+    if name == "smoke_test":
+        if args:
+            return "INVALID_TOOL_CALL: smoke_test takes no arguments", False, "smoke_test_arguments"
+        if smoke is None:
+            return "SMOKE_TEST rejected: callback unavailable", False, "smoke_test_unavailable"
+        try:
+            result = smoke(dict(files), max(0.0, remaining_seconds))
+        except (OSError, RuntimeError, TypeError, ValueError):
+            return "SMOKE_TEST rejected: callback failed", False, "smoke_test_failed"
+        if not isinstance(result, str):
+            return "SMOKE_TEST rejected: callback returned non-text", False, "smoke_test_result_invalid"
+        return _clip("SMOKE_TEST: " + result, _MAX_FEEDBACK_BYTES), False, None
     if name == "read_file":
         if set(args) != {"path"} or not isinstance(args["path"], str):
             return "INVALID_TOOL_CALL: read_file requires only path", False, "read_arguments"
@@ -297,6 +324,8 @@ def attempt(
     arm_suffix: str,
     config: dict,
     seed: int,
+    *,
+    smoke: Callable[[dict[str, str], float], str] | None = None,
 ) -> tuple[dict[str, str], dict]:
     """Run a fresh bounded native-tool session without executing proposed code."""
     if not isinstance(base_files, Mapping) or any(not isinstance(k, str) or not isinstance(v, str) for k, v in base_files.items()):
@@ -423,7 +452,12 @@ def attempt(
             turns.append(turn)
             continue
         action = {"name": function["name"], "arguments": function.get("arguments", {})}
-        feedback, finished, action_error = _tool_result(action, files)
+        feedback, finished, action_error = _tool_result(
+            action,
+            files,
+            smoke,
+            max(0.0, deadline - time.monotonic()),
+        )
         turn["action"] = action
         if finished:
             turn["terminal_reason"] = "model_finished"

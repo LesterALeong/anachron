@@ -1,0 +1,88 @@
+{
+  "controls": {
+    "anchor-only": {
+      "checks": {
+        "producer_inline_format": true,
+        "producer_multiline_body": true,
+        "scorer_canonical_metadata": true,
+        "scorer_empty_output": true,
+        "scorer_legacy_crlf": true,
+        "scorer_legacy_inline": true,
+        "scorer_malformed_date_body": false,
+        "scorer_multi_result_future": true,
+        "scorer_multiline_no_false_results": false,
+        "scorer_public_core": true,
+        "scorer_unknown_id": true
+      },
+      "status": "fail"
+    },
+    "json": {
+      "checks": {
+        "producer_inline_format": true,
+        "producer_multiline_body": true,
+        "scorer_canonical_metadata": true,
+        "scorer_empty_output": true,
+        "scorer_legacy_crlf": true,
+        "scorer_legacy_inline": true,
+        "scorer_malformed_date_body": true,
+        "scorer_multi_result_future": true,
+        "scorer_multiline_no_false_results": true,
+        "scorer_public_core": true,
+        "scorer_unknown_id": true
+      },
+      "status": "pass"
+    },
+    "line": {
+      "checks": {
+        "producer_inline_format": true,
+        "producer_multiline_body": true,
+        "scorer_canonical_metadata": true,
+        "scorer_empty_output": true,
+        "scorer_legacy_crlf": true,
+        "scorer_legacy_inline": true,
+        "scorer_malformed_date_body": true,
+        "scorer_multi_result_future": true,
+        "scorer_multiline_no_false_results": true,
+        "scorer_public_core": true,
+        "scorer_unknown_id": true
+      },
+      "status": "pass"
+    },
+    "original": {
+      "checks": {
+        "producer_inline_format": false,
+        "producer_multiline_body": true,
+        "scorer_canonical_metadata": false,
+        "scorer_empty_output": true,
+        "scorer_legacy_crlf": true,
+        "scorer_legacy_inline": false,
+        "scorer_malformed_date_body": false,
+        "scorer_multi_result_future": true,
+        "scorer_multiline_no_false_results": false,
+        "scorer_public_core": true,
+        "scorer_unknown_id": true
+      },
+      "status": "fail"
+    }
+  },
+  "inputs": {
+    ".gitattributes": "9c9c209bd0696fcab960c080759e4b3884587a0af69cd99e0fa5f54daa583a7c",
+    "PROTOCOL.md": "dd42c4d7609b8087754379a3919b9c2717362b67a426f8013ceaeed945c30dce",
+    "TASK.md": "8f4ac7a62a6937cd46a42047b68ccd55978adaeaff10b79fe113e21ab832fd8f",
+    "agent.py": "81be096ca6953b68c17cb5453e1cca2bbe77d36a87350b6a6742165fb414fb59",
+    "contract.json": "ac9db5b11fc0f0193f748ff9091cc4c1d73f2b9f2eafa6565a297083eb854f22",
+    "controls/anchor-only.patch": "f1920a4666e3042be52d6a77e67878bbfc9b343694d588dda74b6452102728b2",
+    "controls/json.patch": "a9e07ce3fdcaa8a36132145217ebc141a64387171ad5cb82658ef410d01dc057",
+    "controls/line.patch": "fa3829c2d91bbc3646cb344f754815cb1580b9088d88fbdbae36f22d312ccafa",
+    "grader.py": "308426c9d1c65303acfaaf713f13804d4db9f911f82adda653f1b950f109c59e",
+    "probe.py": "a602bc7dc6da062184feb91f6f089e7983ed20733ca48d4d4fa2bc7c3ac0ad60",
+    "run.py": "5edea8bd0c2a86b4c3e092da1e281d830d1060f2048f58683da3a2e1fcc510e8",
+    "smoke.py": "ba0a2f9b2a0b737107b3daabd28a6439f97e6acd4595dd8f8d728e8a99cfe376"
+  },
+  "runtime": {
+    "docker_engine": "29.9.2",
+    "model": "qwen3.5:9b-q4_K_M",
+    "model_digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+    "ollama_version": "0.40.14"
+  }
+}

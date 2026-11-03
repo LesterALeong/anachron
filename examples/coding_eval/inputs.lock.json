@@ -1,13 +1,14 @@
 {
   ".gitattributes": "9c9c209bd0696fcab960c080759e4b3884587a0af69cd99e0fa5f54daa583a7c",
-  "PROTOCOL.md": "ee60d8b7af95ba9b0ec157f31001c94cd3f4eb6e534390388737007f560a68c5",
+  "PROTOCOL.md": "dd42c4d7609b8087754379a3919b9c2717362b67a426f8013ceaeed945c30dce",
   "TASK.md": "8f4ac7a62a6937cd46a42047b68ccd55978adaeaff10b79fe113e21ab832fd8f",
-  "agent.py": "0c5d1c39a2422a21ea9c9f2debdb3abdc56e97cfbf36b01068a6503b8e7844d2",
+  "agent.py": "81be096ca6953b68c17cb5453e1cca2bbe77d36a87350b6a6742165fb414fb59",
   "contract.json": "ac9db5b11fc0f0193f748ff9091cc4c1d73f2b9f2eafa6565a297083eb854f22",
   "controls/anchor-only.patch": "f1920a4666e3042be52d6a77e67878bbfc9b343694d588dda74b6452102728b2",
   "controls/json.patch": "a9e07ce3fdcaa8a36132145217ebc141a64387171ad5cb82658ef410d01dc057",
   "controls/line.patch": "fa3829c2d91bbc3646cb344f754815cb1580b9088d88fbdbae36f22d312ccafa",
   "grader.py": "308426c9d1c65303acfaaf713f13804d4db9f911f82adda653f1b950f109c59e",
   "probe.py": "a602bc7dc6da062184feb91f6f089e7983ed20733ca48d4d4fa2bc7c3ac0ad60",
-  "run.py": "3ed62a6dbc2fbd17941a3281af27aa806e7d95f4b2a0656b8c95fe81f84d6493"
+  "run.py": "5edea8bd0c2a86b4c3e092da1e281d830d1060f2048f58683da3a2e1fcc510e8",
+  "smoke.py": "ba0a2f9b2a0b737107b3daabd28a6439f97e6acd4595dd8f8d728e8a99cfe376"
 }

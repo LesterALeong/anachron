@@ -10,12 +10,14 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+import time
 from difflib import unified_diff
 from math import comb
 from pathlib import Path
 
 from agent import attempt, verify_runtime
 from grader import grade
+from smoke import smoke_test
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -28,6 +30,7 @@ FROZEN_INPUTS = (
     "agent.py",
     "grader.py",
     "probe.py",
+    "smoke.py",
     "controls/json.patch",
     "controls/line.patch",
     "controls/anchor-only.patch",
@@ -156,6 +159,22 @@ def evaluate(base: Path, patch: str, config: dict) -> dict:
         return grade(candidate, image=config["image"], timeout=config["grade_timeout_s"])
 
 
+def check_edit(base: Path, patch: str, config: dict, remaining: float) -> str:
+    deadline = time.monotonic() + min(remaining, 15)
+    with tempfile.TemporaryDirectory(dir=base.parent) as temp:
+        candidate = Path(temp) / "candidate"
+        shutil.copytree(base, candidate)
+        try:
+            if patch:
+                apply_patch(candidate, patch, config["editable_files"])
+        except (ValueError, UnicodeError) as error:
+            return f"Smoke failed to apply the current edit. {str(error)[:500]}"
+        timeout = deadline - time.monotonic()
+        if timeout <= 0:
+            return "Smoke could not start within the remaining time."
+        return smoke_test(candidate, image=config["image"], timeout=timeout)
+
+
 def verdict(report: dict) -> dict:
     return {"status": report["status"], "checks": report["checks"]}
 
@@ -234,12 +253,16 @@ def live(base: Path, config: dict, output: Path) -> None:
     task = (HERE / "TASK.md").read_text(encoding="utf-8")
     records = []
     hashes = {}
+
+    def smoke(files: dict[str, str], remaining: float) -> str:
+        return check_edit(base, make_patch(initial, files), config, remaining)
+
     for arm, seed in config["schedule"]:
         if frozen_inputs() != inputs or runtime_identity(config) != runtime:
             raise RuntimeError("frozen code or model runtime changed during trials")
         print(f"starting {arm} seed {seed}", flush=True)
         suffix = config["checklist"] if arm == "checklist" else ""
-        files, agent_log = attempt(initial.copy(), task, suffix, config, seed)
+        files, agent_log = attempt(initial.copy(), task, suffix, config, seed, smoke=smoke)
         patch = make_patch(initial, files)
         result = evaluate(base, patch, config)
         row = {
@@ -302,7 +325,7 @@ def main() -> None:
     parser.add_argument("mode", choices=("validate", "live", "replay"))
     parser.add_argument("--scratch", type=Path, help="existing directory for temporary copies")
     parser.add_argument("--output", type=Path, help="new directory for live trial evidence")
-    parser.add_argument("--evidence", type=Path, default=HERE / "evidence")
+    parser.add_argument("--evidence", type=Path, default=HERE / "smoke-evidence")
     args = parser.parse_args()
     if args.mode == "live" and args.output is None:
         parser.error("live requires --output")
