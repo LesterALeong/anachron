@@ -8,6 +8,8 @@ Anachron contains a small synthetic v0 scorer, a blocked/unexecuted Routes v1 so
 
 The [coding agent work sample](examples/coding_eval/README.md) uses a real Inspect adapter bug to show how to validate a grader and replay recorded repair attempts.
 
+The bounded smoke-enabled work sample used one task, one model, and the frozen 10-turn budget. It produced 0/3 full passes in both the baseline and checklist arms. Treat it as a bounded work-sample result.
+
 ## Research tracks and current boundary
 
 The synthetic v0 material below is a worked mechanism demonstration, not a model benchmark. Routes v1 is **BLOCKED and unexecuted** because its source-content intervention confounds the visible-date question; it is historical provenance only. Routes v2 is the active pre-outcome design, with no revalidated sources, human decisions, calibration, model outcomes, or paper claims. See [`research/routes-v2/PROTOCOL.md`](research/routes-v2/PROTOCOL.md) and [`research/routes-v2/FREEZE_ACCEPTANCE_MATRIX.md`](research/routes-v2/FREEZE_ACCEPTANCE_MATRIX.md).
